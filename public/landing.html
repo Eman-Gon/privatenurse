@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrivateNurse — Medical Guidance, Always Private</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='35' y='10' width='30' height='80' rx='6' fill='%2300C896'/><rect x='10' y='35' width='80' height='30' rx='6' fill='%2300C896'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    :root {
+      --bg:           #F5F5F7;
+      --bg-white:     #FFFFFF;
+      --bg-dark:      #1A1A1E;
+      --text:         #1D1D1F;
+      --text-2:       #6E6E73;
+      --text-3:       #A1A1A6;
+      --accent:       #00C896;
+      --accent-soft:  rgba(0,200,150,0.08);
+      --accent-mid:   rgba(0,200,150,0.16);
+      --accent-glow:  rgba(0,200,150,0.28);
+      --amber:        #F59E0B;
+      --red:          #EF4444;
+      --border:       rgba(0,0,0,0.07);
+      --border-dark:  rgba(255,255,255,0.08);
+      --sh-xs:        0 1px 4px rgba(0,0,0,0.05);
+      --sh-sm:        0 2px 16px rgba(0,0,0,0.07);
+      --sh-md:        0 8px 40px rgba(0,0,0,0.09);
+      --sh-lg:        0 24px 80px rgba(0,0,0,0.11);
+      --sh-xl:        0 40px 120px rgba(0,0,0,0.14);
+      --r-sm:  10px;
+      --r:     16px;
+      --r-lg:  24px;
+      --r-xl:  32px;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ── UTILITIES ── */
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 48px; }
+    @media (max-width: 768px) { .container { padding: 0 24px; } }
+
+    .eyebrow {
+      font-size: 12px; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--accent);
+    }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: inherit; font-size: 16px; font-weight: 600;
+      text-decoration: none; border: none; cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.16,1,0.3,1);
+      white-space: nowrap; padding: 15px 30px; border-radius: 100px;
+    }
+    .btn-dark {
+      background: var(--text); color: #fff;
+    }
+    .btn-dark:hover { background: #3d3d3f; transform: translateY(-1px); box-shadow: var(--sh-md); }
+
+    .btn-ghost {
+      background: transparent; color: var(--text-2);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { color: var(--text); background: rgba(0,0,0,0.04); }
+
+    /* ── SCROLL REVEAL ── */
+    [data-r] {
+      opacity: 0;
+      transform: translateY(32px);
+      transition:
+        opacity  0.85s cubic-bezier(0.16,1,0.3,1),
+        transform 0.85s cubic-bezier(0.16,1,0.3,1);
+    }
+    [data-r].on  { opacity: 1; transform: none; }
+    [data-r][data-d="1"] { transition-delay: 0.10s; }
+    [data-r][data-d="2"] { transition-delay: 0.20s; }
+    [data-r][data-d="3"] { transition-delay: 0.30s; }
+    [data-r][data-d="4"] { transition-delay: 0.40s; }
+    [data-r][data-d="5"] { transition-delay: 0.50s; }
+    [data-r][data-d="6"] { transition-delay: 0.60s; }
+
+    /* ── KEYFRAMES ── */
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-18px); }
+      to   { opacity: 1; transform: none; }
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(32px); }
+      to   { opacity: 1; transform: none; }
+    }
+    @keyframes scaleIn {
+      from { opacity: 0; transform: translateY(48px) scale(0.95); }
+      to   { opacity: 1; transform: none; }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50%       { transform: translateY(-14px); }
+    }
+    @keyframes fadeRight {
+      from { opacity: 0; transform: translateX(20px); }
+      to   { opacity: 1; transform: none; }
+    }
+    @keyframes pulseRing {
+      0%   { transform: scale(1);   opacity: 0.55; }
+      70%  { transform: scale(1.4); opacity: 0; }
+      100% { transform: scale(1.4); opacity: 0; }
+    }
+    @keyframes waveBars {
+      0%, 100% { height: 4px; }
+      50%       { height: 22px; }
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.3; }
+    }
+    @keyframes scanLine {
+      0%   { top: 8px;  opacity: 1; }
+      50%  { top: calc(100% - 8px); opacity: 0.6; }
+      100% { top: 8px;  opacity: 1; }
+    }
+
+    /* ══════════════════════════════
+       NAV
+    ══════════════════════════════ */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      padding: 22px 48px;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: all 0.3s ease;
+    }
+    nav.scrolled {
+      background: rgba(245,245,247,0.88);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      padding: 14px 48px;
+      border-bottom: 1px solid var(--border);
+    }
+    @media (max-width: 640px) { nav, nav.scrolled { padding-left: 24px; padding-right: 24px; } }
+
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px; text-decoration: none;
+    }
+    .nav-wordmark {
+      font-size: 17px; font-weight: 700; color: var(--text); letter-spacing: -0.02em;
+    }
+
+    .nav-links { display: flex; align-items: center; gap: 4px; }
+    .nav-link {
+      font-size: 14px; font-weight: 500; color: var(--text-2);
+      text-decoration: none; padding: 8px 14px; border-radius: 100px;
+      transition: all 0.2s;
+    }
+    .nav-link:hover { color: var(--text); background: rgba(0,0,0,0.05); }
+
+    .nav-cta {
+      font-size: 14px; font-weight: 600; color: #fff;
+      background: var(--text); text-decoration: none;
+      padding: 9px 20px; border-radius: 100px;
+      transition: all 0.2s; margin-left: 6px;
+    }
+    .nav-cta:hover { background: #3d3d3f; transform: translateY(-1px); }
+
+    /* ══════════════════════════════
+       HERO
+    ══════════════════════════════ */
+    .hero {
+      min-height: 100svh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 140px 40px 100px;
+      position: relative; overflow: hidden;
+    }
+
+    /* subtle teal radial glow behind content */
+    .hero::before {
+      content: '';
+      position: absolute; top: -10%; left: 50%; transform: translateX(-50%);
+      width: 1000px; height: 1000px;
+      background: radial-gradient(circle, rgba(0,200,150,0.055) 0%, transparent 68%);
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--bg-white); border: 1px solid var(--border);
+      border-radius: 100px; padding: 6px 16px 6px 8px;
+      font-size: 13px; font-weight: 500; color: var(--text-2);
+      box-shadow: var(--sh-xs); margin-bottom: 36px;
+      animation: fadeSlideDown 0.8s cubic-bezier(0.16,1,0.3,1) both;
+    }
+    .hero-badge-dot {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--accent-soft);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .hero-badge-dot svg { width: 13px; height: 13px; fill: var(--accent); }
+
+    .hero-h1 {
+      font-size: clamp(56px, 9vw, 108px);
+      font-weight: 800; line-height: 1.0; letter-spacing: -0.038em;
+      color: var(--text); max-width: 860px; margin: 0 auto 28px;
+      animation: fadeSlideUp 0.9s 0.1s cubic-bezier(0.16,1,0.3,1) both;
+    }
+    .hero-h1 em { font-style: normal; color: var(--accent); }
+
+    .hero-sub {
+      font-size: clamp(17px, 2.2vw, 21px);
+      font-weight: 400; color: var(--text-2); line-height: 1.65;
+      max-width: 520px; margin: 0 auto 52px;
+      animation: fadeSlideUp 0.9s 0.2s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    .hero-actions {
+      display: flex; align-items: center; gap: 12px;
+      justify-content: center; flex-wrap: wrap;
+      margin-bottom: 88px;
+      animation: fadeSlideUp 0.9s 0.3s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    /* ── Phone mockup ── */
+    .hero-mockup-wrap {
+      position: relative; width: 100%; max-width: 360px; margin: 0 auto;
+      animation:
+        scaleIn 1.1s 0.4s cubic-bezier(0.16,1,0.3,1) both,
+        float   7s  2s ease-in-out infinite;
+    }
+
+    .phone {
+      background: #0f1522;
+      border-radius: 44px; padding: 14px;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.07),
+        var(--sh-xl),
+        0 0 80px rgba(0,200,150,0.09);
+    }
+    .phone-notch {
+      width: 96px; height: 26px; margin: 0 auto 10px;
+      background: #0f1522; border-radius: 0 0 16px 16px;
+    }
+    .phone-screen {
+      background: #070b14; border-radius: 30px;
+      padding: 18px 16px; min-height: 500px;
+      display: flex; flex-direction: column; gap: 14px;
+      overflow: hidden;
+    }
+
+    /* mock header */
+    .m-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .m-logo { display: flex; align-items: center; gap: 7px; }
+    .m-logo-word { font-size: 14px; font-weight: 700; color: #e8edf5; letter-spacing: -0.01em; }
+    .m-online {
+      font-size: 10px; font-weight: 600; color: var(--accent);
+      background: rgba(0,200,150,0.13); padding: 3px 9px; border-radius: 100px;
+    }
+
+    /* mock messages */
+    .m-msgs { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 2px 0; }
+    .m-msg {
+      max-width: 88%; padding: 10px 13px;
+      border-radius: 18px; font-size: 12.5px; line-height: 1.5; font-weight: 400;
+    }
+    .m-msg.u {
+      background: rgba(0,200,150,0.14); color: #9ed4c4;
+      align-self: flex-end; border-bottom-right-radius: 4px;
+    }
+    .m-msg.n {
+      background: #162033; color: #c4d0e0;
+      align-self: flex-start; border-bottom-left-radius: 4px;
+    }
+    .m-urg {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 10.5px; font-weight: 700; color: var(--amber);
+      background: rgba(245,158,11,0.13); padding: 3px 8px;
+      border-radius: 6px; margin-bottom: 6px;
+    }
+
+    /* mock bottom bar */
+    .m-bar {
+      display: flex; align-items: center; justify-content: center; gap: 16px;
+      padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .m-icon-btn {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: rgba(255,255,255,0.06);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .m-icon-btn svg { width: 15px; height: 15px; fill: #6a8099; }
+    .m-mic {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 0 10px rgba(0,200,150,0.10), 0 4px 22px rgba(0,200,150,0.32);
+    }
+    .m-mic svg { width: 22px; height: 22px; fill: #fff; }
+
+    /* floating annotation cards */
+    .anno {
+      position: absolute;
+      background: var(--bg-white); border: 1px solid var(--border);
+      border-radius: var(--r); padding: 14px 16px;
+      box-shadow: var(--sh-md); min-width: 148px;
+      text-align: left;
+    }
+    .anno-label { font-size: 10.5px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 3px; }
+    .anno-val   { font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.2; }
+    .anno-sub   { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+
+    .anno-a {
+      right: -88px; top: 22%;
+      animation: fadeRight 0.9s 1.0s cubic-bezier(0.16,1,0.3,1) both;
+    }
+    .anno-b {
+      left: -96px; bottom: 26%;
+      animation: fadeRight 0.9s 1.2s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    @media (max-width: 640px) { .anno { display: none; } }
+
+    /* ══════════════════════════════
+       TRUST BAR
+    ══════════════════════════════ */
+    .trust {
+      background: var(--bg-white);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 44px 0;
+    }
+    .trust-row {
+      display: flex; align-items: center;
+      justify-content: center; gap: 72px; flex-wrap: wrap;
+    }
+    .trust-item { text-align: center; }
+    .trust-num {
+      font-size: 38px; font-weight: 800; line-height: 1;
+      letter-spacing: -0.035em; color: var(--text);
+    }
+    .trust-num span { color: var(--accent); }
+    .trust-lbl { font-size: 13px; color: var(--text-2); margin-top: 5px; }
+    .trust-div { width: 1px; height: 44px; background: var(--border); }
+    @media (max-width: 640px) { .trust-div { display: none; } .trust-row { gap: 36px; } }
+
+    /* ══════════════════════════════
+       BENEFIT SECTIONS
+    ══════════════════════════════ */
+    .benefit {
+      padding: 148px 0;
+    }
+    .benefit:nth-child(odd) { background: var(--bg-white); }
+    .benefit:nth-child(even) { background: var(--bg); }
+
+    .b-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 96px; align-items: center;
+    }
+    .b-grid.flip { direction: rtl; }
+    .b-grid.flip > * { direction: ltr; }
+
+    .b-text .eyebrow { margin-bottom: 20px; }
+
+    .b-h2 {
+      font-size: clamp(38px, 5.5vw, 70px);
+      font-weight: 800; line-height: 1.04;
+      letter-spacing: -0.028em; color: var(--text);
+      margin-bottom: 22px;
+    }
+    .b-p {
+      font-size: 18px; font-weight: 400; color: var(--text-2);
+      line-height: 1.68; max-width: 420px; margin-bottom: 36px;
+    }
+    .b-visual {
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    @media (max-width: 880px) {
+      .b-grid, .b-grid.flip { grid-template-columns: 1fr; gap: 56px; direction: ltr; }
+      .b-p { max-width: 100%; }
+    }
+
+    /* ─── TRIAGE CARD ─── */
+    .triage-card {
+      background: #0f1522; border-radius: var(--r-xl);
+      padding: 30px; width: 100%; max-width: 380px;
+      box-shadow: var(--sh-xl); position: relative; overflow: hidden;
+    }
+    .triage-card::after {
+      content: ''; position: absolute;
+      top: -60px; right: -60px; width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(245,158,11,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .tc-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(245,158,11,0.14); color: var(--amber);
+      font-size: 11.5px; font-weight: 700; padding: 5px 12px;
+      border-radius: 8px; margin-bottom: 20px;
+    }
+    .tc-q  { font-size: 12.5px; color: rgba(200,212,224,0.55); margin-bottom: 5px; }
+    .tc-a  {
+      font-size: 14.5px; color: #dce8f4; font-weight: 500;
+      line-height: 1.5; margin-bottom: 22px;
+    }
+    .tc-steps {
+      background: rgba(255,255,255,0.035); border-radius: var(--r);
+      padding: 16px; margin-bottom: 14px;
+    }
+    .tc-steps-label {
+      font-size: 10px; font-weight: 700; color: rgba(200,212,224,0.4);
+      text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 11px;
+    }
+    .tc-step {
+      display: flex; gap: 10px; align-items: flex-start;
+      font-size: 12.5px; color: #b8c8da; line-height: 1.45;
+      margin-bottom: 9px;
+    }
+    .tc-step:last-child { margin-bottom: 0; }
+    .tc-num {
+      width: 18px; height: 18px; border-radius: 50%;
+      background: rgba(0,200,150,0.14); color: var(--accent);
+      font-size: 10px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;
+    }
+    .tc-flag {
+      background: rgba(239,68,68,0.08);
+      border: 1px solid rgba(239,68,68,0.18);
+      border-radius: var(--r-sm); padding: 10px 12px;
+      font-size: 12px; color: rgba(239,68,68,0.88);
+      display: flex; gap: 8px; align-items: flex-start; line-height: 1.4;
+    }
+
+    /* ─── VOICE VISUAL ─── */
+    .voice-stage {
+      display: flex; flex-direction: column; align-items: center; gap: 44px;
+    }
+    .voice-orbit {
+      width: 210px; height: 210px; position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .v-ring {
+      position: absolute; border-radius: 50%;
+      border: 1.5px solid var(--accent-mid);
+      animation: pulseRing 2.6s ease-out infinite;
+    }
+    .v-ring:nth-child(1) { width: 210px; height: 210px; animation-delay: 0s; }
+    .v-ring:nth-child(2) { width: 168px; height: 168px; animation-delay: 0.5s; }
+    .v-ring:nth-child(3) { width: 128px; height: 128px; animation-delay: 1.0s; }
+    .voice-btn {
+      width: 90px; height: 90px; border-radius: 50%;
+      background: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 0 18px rgba(0,200,150,0.08), 0 6px 36px var(--accent-glow);
+      position: relative; z-index: 1;
+    }
+    .voice-btn svg { width: 36px; height: 36px; fill: #fff; }
+
+    .waveform {
+      display: flex; align-items: center; gap: 5px; height: 44px;
+    }
+    .w-bar {
+      width: 4px; border-radius: 2px; background: var(--accent);
+      animation: waveBars 1.5s ease-in-out infinite;
+    }
+    .w-bar:nth-child(1)  { animation-delay: 0.00s; }
+    .w-bar:nth-child(2)  { animation-delay: 0.09s; }
+    .w-bar:nth-child(3)  { animation-delay: 0.18s; }
+    .w-bar:nth-child(4)  { animation-delay: 0.27s; }
+    .w-bar:nth-child(5)  { animation-delay: 0.36s; }
+    .w-bar:nth-child(6)  { animation-delay: 0.27s; }
+    .w-bar:nth-child(7)  { animation-delay: 0.18s; }
+    .w-bar:nth-child(8)  { animation-delay: 0.09s; }
+    .w-bar:nth-child(9)  { animation-delay: 0.00s; }
+
+    .v-caption {
+      font-size: 14px; font-weight: 500; color: var(--text-2);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .v-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+      animation: blink 1.3s ease-in-out infinite;
+    }
+
+    /* ─── PRESCRIPTION VISUAL ─── */
+    .rx-card {
+      background: #0f1522; border-radius: var(--r-xl);
+      padding: 22px; width: 100%; max-width: 360px;
+      box-shadow: var(--sh-xl);
+    }
+    .rx-label-area {
+      background: #162033; border-radius: var(--r);
+      padding: 18px; margin-bottom: 16px;
+      position: relative; overflow: hidden;
+    }
+    /* scanning border */
+    .rx-label-area::before {
+      content: '';
+      position: absolute; inset: 0;
+      border: 2px solid var(--accent); border-radius: var(--r);
+      opacity: 0.45; pointer-events: none;
+    }
+    /* scan line */
+    .rx-label-area::after {
+      content: '';
+      position: absolute; left: 0; right: 0; height: 1.5px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      animation: scanLine 2.4s ease-in-out infinite;
+    }
+    .rx-drug-name { font-size: 15px; font-weight: 700; color: #e8edf5; margin-bottom: 4px; }
+    .rx-drug-dose { font-size: 11.5px; font-weight: 600; color: var(--accent); margin-bottom: 12px; }
+    .rx-line { height: 7px; border-radius: 4px; background: rgba(255,255,255,0.1); margin-bottom: 5px; }
+    .rx-line.s { width: 55%; } .rx-line.m { width: 78%; } .rx-line.l { width: 94%; }
+
+    .rx-analysis { background: rgba(255,255,255,0.028); border-radius: var(--r-sm); padding: 14px; }
+    .rx-analy-head {
+      font-size: 9.5px; font-weight: 700; color: rgba(255,255,255,0.3);
+      text-transform: uppercase; letter-spacing: 0.09em; margin-bottom: 11px;
+    }
+    .rx-row {
+      display: flex; gap: 9px; align-items: flex-start;
+      font-size: 12px; color: #b8c8da; line-height: 1.45; margin-bottom: 9px;
+    }
+    .rx-row:last-child { margin-bottom: 0; }
+    .rx-icon { font-size: 12px; flex-shrink: 0; margin-top: 1px; }
+
+    /* ══════════════════════════════
+       PRIVACY  (dark — expanded)
+    ══════════════════════════════ */
+    .privacy {
+      background: var(--bg-dark); padding: 160px 0;
+      position: relative; overflow: hidden;
+    }
+    .privacy::before {
+      content: '';
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+      width: 900px; height: 900px;
+      background: radial-gradient(circle, rgba(0,200,150,0.055) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    /* header */
+    .priv-head { text-align: center; margin-bottom: 80px; }
+    .priv-head .eyebrow { color: var(--accent); margin-bottom: 22px; }
+    .priv-h2 {
+      font-size: clamp(44px, 6.5vw, 84px);
+      font-weight: 800; line-height: 1.01; letter-spacing: -0.033em;
+      color: #fff; max-width: 780px; margin: 0 auto 22px;
+    }
+    .priv-sub {
+      font-size: 19px; color: rgba(255,255,255,0.42);
+      max-width: 560px; margin: 0 auto; line-height: 1.72;
+    }
+
+    /* ── flow diagram ── */
+    .priv-flow {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+      align-items: center;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: var(--r-xl);
+      padding: 44px 48px;
+      margin-bottom: 24px;
+      gap: 0;
+    }
+    .priv-node { text-align: center; padding: 4px 12px; }
+    .priv-node-icon {
+      width: 56px; height: 56px; border-radius: 18px;
+      background: rgba(255,255,255,0.07);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; margin: 0 auto 14px;
+    }
+    .priv-node-icon.green  { background: rgba(0,200,150,0.12); }
+    .priv-node-icon.red    { background: rgba(239,68,68,0.10); }
+    .priv-node-title {
+      font-size: 14px; font-weight: 700; color: #fff;
+      margin-bottom: 7px; letter-spacing: -0.01em;
+    }
+    .priv-node-desc {
+      font-size: 12.5px; color: rgba(255,255,255,0.38); line-height: 1.6;
+    }
+    .priv-node.dim .priv-node-title { color: rgba(255,255,255,0.45); }
+
+    .priv-arr {
+      font-size: 18px; color: rgba(255,255,255,0.14);
+      padding: 0 4px; flex-shrink: 0; user-select: none;
+    }
+
+    /* flow caption */
+    .priv-flow-caption {
+      text-align: center; font-size: 12.5px;
+      color: rgba(255,255,255,0.28); margin-bottom: 64px;
+      letter-spacing: 0.02em;
+    }
+
+    /* ── do / never columns ── */
+    .priv-cols {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 16px; margin-bottom: 56px;
+    }
+    .priv-col {
+      background: rgba(255,255,255,0.035);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: var(--r-lg); padding: 36px 32px;
+    }
+    .priv-col-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; margin-bottom: 28px;
+    }
+    .priv-col.col-do   .priv-col-label { color: var(--accent); }
+    .priv-col.col-no   .priv-col-label { color: rgba(255,255,255,0.3); }
+
+    .priv-item {
+      display: flex; gap: 13px; align-items: flex-start;
+      margin-bottom: 18px; font-size: 15px;
+      color: rgba(255,255,255,0.62); line-height: 1.6;
+    }
+    .priv-item:last-child { margin-bottom: 0; }
+    .priv-item-icon {
+      width: 22px; height: 22px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 800; flex-shrink: 0; margin-top: 1px;
+    }
+    .col-do .priv-item-icon  { background: rgba(0,200,150,0.14); color: var(--accent); }
+    .col-no .priv-item-icon  { background: rgba(239,68,68,0.12); color: rgba(239,68,68,0.8); }
+
+    /* ── Venice badge ── */
+    .venice-badge {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 100px; padding: 14px 30px;
+      font-size: 14px; color: rgba(255,255,255,0.45);
+      max-width: fit-content; margin: 0 auto;
+    }
+    .venice-badge strong { color: rgba(255,255,255,0.82); font-weight: 700; }
+    .venice-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--accent); flex-shrink: 0;
+      animation: blink 2.2s ease-in-out infinite;
+    }
+
+    /* responsive */
+    @media (max-width: 860px) {
+      .priv-flow {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto auto auto;
+        gap: 16px; padding: 32px 24px;
+      }
+      .priv-arr { display: none; }
+      .priv-cols { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .priv-flow { grid-template-columns: 1fr; }
+    }
+
+    /* ══════════════════════════════
+       FEATURES GRID
+    ══════════════════════════════ */
+    .features { padding: 148px 0; background: var(--bg); }
+    .features-head { text-align: center; margin-bottom: 76px; }
+    .features-head .eyebrow { margin-bottom: 20px; }
+    .features-h2 {
+      font-size: clamp(38px, 5vw, 62px);
+      font-weight: 800; line-height: 1.05; letter-spacing: -0.025em;
+      color: var(--text); max-width: 560px; margin: 0 auto 16px;
+    }
+    .features-sub {
+      font-size: 18px; color: var(--text-2);
+      max-width: 440px; margin: 0 auto; line-height: 1.65;
+    }
+
+    .f-grid {
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 18px;
+    }
+    @media (max-width: 860px) { .f-grid { grid-template-columns: repeat(2,1fr); } }
+    @media (max-width: 560px) { .f-grid { grid-template-columns: 1fr; } }
+
+    .f-card {
+      background: var(--bg-white);
+      border: 1px solid var(--border); border-radius: var(--r-lg);
+      padding: 32px 28px;
+      transition: transform 0.28s cubic-bezier(0.16,1,0.3,1), box-shadow 0.28s ease, border-color 0.2s;
+    }
+    .f-card:hover { transform: translateY(-5px); box-shadow: var(--sh-md); border-color: transparent; }
+
+    .f-icon {
+      width: 46px; height: 46px; border-radius: 14px;
+      background: var(--accent-soft);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 20px;
+    }
+    .f-icon svg { width: 22px; height: 22px; fill: var(--accent); }
+    .f-title { font-size: 17px; font-weight: 700; color: var(--text); margin-bottom: 8px; letter-spacing: -0.01em; }
+    .f-desc  { font-size: 14.5px; color: var(--text-2); line-height: 1.65; }
+
+    /* ══════════════════════════════
+       CTA
+    ══════════════════════════════ */
+    .cta-section {
+      background: var(--bg-white);
+      border-top: 1px solid var(--border);
+      padding: 168px 0; text-align: center;
+    }
+    .cta-eyebrow { color: var(--accent); margin-bottom: 24px; }
+    .cta-h2 {
+      font-size: clamp(48px, 7vw, 88px);
+      font-weight: 800; line-height: 1.01; letter-spacing: -0.038em;
+      color: var(--text); max-width: 680px; margin: 0 auto 24px;
+    }
+    .cta-sub {
+      font-size: 18px; color: var(--text-2);
+      max-width: 420px; margin: 0 auto 52px; line-height: 1.65;
+    }
+    .cta-actions {
+      display: flex; align-items: center; justify-content: center;
+      gap: 12px; margin-bottom: 24px; flex-wrap: wrap;
+    }
+    .cta-disclaimer { font-size: 13px; color: var(--text-3); }
+
+    /* ══════════════════════════════
+       FOOTER
+    ══════════════════════════════ */
+    footer {
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      padding: 44px 0;
+    }
+    .footer-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 24px; flex-wrap: wrap;
+    }
+    .footer-logo {
+      display: flex; align-items: center; gap: 8px; text-decoration: none;
+    }
+    .footer-word { font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
+    .footer-fine {
+      font-size: 12.5px; color: var(--text-3); line-height: 1.6;
+      max-width: 380px; text-align: center;
+    }
+    .footer-links { display: flex; gap: 20px; }
+    .footer-link {
+      font-size: 13px; color: var(--text-2); text-decoration: none;
+      transition: color 0.2s;
+    }
+    .footer-link:hover { color: var(--text); }
+
+    @media (max-width: 640px) {
+      .footer-row { flex-direction: column; align-items: center; text-align: center; }
+      .footer-fine { text-align: center; }
+      .footer-links { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══════════ NAV ══════════ -->
+  <nav id="nav">
+    <a href="/landing.html" class="nav-logo">
+      <!-- Cross mark -->
+      <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+        <rect x="11" y="2" width="10" height="28" rx="3" fill="#00C896"/>
+        <rect x="2" y="11" width="28" height="10" rx="3" fill="#00C896"/>
+      </svg>
+      <span class="nav-wordmark">PrivateNurse</span>
+    </a>
+    <div class="nav-links">
+      <a href="#features" class="nav-link">Features</a>
+      <a href="#privacy" class="nav-link">Privacy</a>
+      <a href="/" class="nav-cta">Open App →</a>
+    </div>
+  </nav>
+
+  <!-- ══════════ HERO ══════════ -->
+  <section class="hero">
+
+    <div class="hero-badge">
+      <span class="hero-badge-dot">
+        <svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="4" fill="#00C896"/><circle cx="7" cy="7" r="7" fill="#00C896" opacity="0.25"/></svg>
+      </span>
+      AI-powered clinical triage
+    </div>
+
+    <h1 class="hero-h1">Your nurse is<br><em>always here.</em></h1>
+
+    <p class="hero-sub">
+      Real clinical guidance for real symptoms. Calm, private, and available the moment you need it most.
+    </p>
+
+    <div class="hero-actions">
+      <a href="/" class="btn btn-dark" style="font-size:16px; padding:16px 34px;">
+        Talk to PrivateNurse
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M7.293 1.293a1 1 0 0 1 1.414 0l5 5a1 1 0 0 1 0 1.414l-5 5a1 1 0 0 1-1.414-1.414L10.586 8H1a1 1 0 1 1 0-2h9.586L7.293 2.707a1 1 0 0 1 0-1.414z"/></svg>
+      </a>
+      <a href="#benefit-triage" class="btn btn-ghost" style="font-size:16px;">See how it works</a>
+    </div>
+
+    <!-- Phone Mockup -->
+    <div class="hero-mockup-wrap">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+
+          <div class="m-header">
+            <div class="m-logo">
+              <svg width="20" height="20" viewBox="0 0 32 32" fill="none">
+                <rect x="11" y="2" width="10" height="28" rx="3" fill="#00C896"/>
+                <rect x="2" y="11" width="28" height="10" rx="3" fill="#00C896"/>
+              </svg>
+              <span class="m-logo-word">PrivateNurse</span>
+            </div>
+            <span class="m-online">● Live</span>
+          </div>
+
+          <div class="m-msgs">
+            <div class="m-msg u">I've had a headache for 2 days and neck stiffness. Should I be worried?</div>
+            <div class="m-msg n">
+              <div class="m-urg">⚠️ Urgent</div>
+              <div><strong style="color:#e8edf5;font-weight:600">Neck stiffness + persistent headache</strong> needs same-day evaluation. This combination can indicate meningitis. Do not wait.</div>
+            </div>
+            <div class="m-msg u">What should I do right now?</div>
+            <div class="m-msg n">Go to urgent care or ER immediately. Take 400mg ibuprofen now. Avoid bright lights. If fever or vomiting develops — <strong style="color:#ff6b6b">call 911.</strong></div>
+          </div>
+
+          <div class="m-bar">
+            <div class="m-icon-btn">
+              <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <div class="m-mic">
+              <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V4a3 3 0 0 1 3-3zm7 9a7 7 0 0 1-14 0H3a9 9 0 0 0 8 8.94V21H8v2h8v-2h-3v-2.06A9 9 0 0 0 21 10h-2z"/></svg>
+            </div>
+            <div class="m-icon-btn">
+              <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/></svg>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Floating annotations -->
+      <div class="anno anno-a">
+        <div class="anno-label">Response time</div>
+        <div class="anno-val">~2 sec</div>
+        <div class="anno-sub">Instant guidance</div>
+      </div>
+
+      <div class="anno anno-b">
+        <div class="anno-label">Privacy</div>
+        <div class="anno-val">Zero logs</div>
+        <div class="anno-sub">Venice AI</div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ══════════ TRUST BAR ══════════ -->
+  <div class="trust">
+    <div class="container">
+      <div class="trust-row">
+        <div class="trust-item" data-r>
+          <div class="trust-num">20<span>+</span></div>
+          <div class="trust-lbl">Years clinical experience</div>
+        </div>
+        <div class="trust-div"></div>
+        <div class="trust-item" data-r data-d="2">
+          <div class="trust-num">~<span>2s</span></div>
+          <div class="trust-lbl">Average response time</div>
+        </div>
+        <div class="trust-div"></div>
+        <div class="trust-item" data-r data-d="4">
+          <div class="trust-num"><span>0</span></div>
+          <div class="trust-lbl">Conversations stored</div>
+        </div>
+        <div class="trust-div"></div>
+        <div class="trust-item" data-r data-d="6">
+          <div class="trust-num">24<span>/7</span></div>
+          <div class="trust-lbl">Always available</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ BENEFIT 1 — TRIAGE ══════════ -->
+  <section class="benefit" id="benefit-triage">
+    <div class="container">
+      <div class="b-grid">
+
+        <div class="b-text">
+          <div class="eyebrow" data-r>Instant triage</div>
+          <h2 class="b-h2" data-r data-d="1">Know exactly<br>what to do.</h2>
+          <p class="b-p" data-r data-d="2">
+            PrivateNurse doesn't hedge. She reads your symptoms and gives you a clear directive — rest at home, visit urgent care today, or call 911 right now. No ambiguity.
+          </p>
+          <a href="/" class="btn btn-dark" data-r data-d="3">Try it now →</a>
+        </div>
+
+        <div class="b-visual" data-r data-d="2">
+          <div class="triage-card">
+            <div class="tc-badge">⚠️ Urgent</div>
+            <div class="tc-q">What this could be</div>
+            <div class="tc-a">Neck stiffness with a persistent headache — seek urgent evaluation today. Do not wait to see if this resolves.</div>
+            <div class="tc-steps">
+              <div class="tc-steps-label">What to do now</div>
+              <div class="tc-step">
+                <div class="tc-num">1</div>
+                <div>Go to urgent care or ER today — do not wait</div>
+              </div>
+              <div class="tc-step">
+                <div class="tc-num">2</div>
+                <div>Take 400mg ibuprofen for pain while traveling</div>
+              </div>
+              <div class="tc-step">
+                <div class="tc-num">3</div>
+                <div>Rest in a quiet, dark room away from bright lights</div>
+              </div>
+            </div>
+            <div class="tc-flag">
+              <span>🚨</span>
+              <span>Call 911 immediately if fever develops, vomiting begins, or you feel confused</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ BENEFIT 2 — VOICE ══════════ -->
+  <section class="benefit">
+    <div class="container">
+      <div class="b-grid flip">
+
+        <div class="b-text">
+          <div class="eyebrow" data-r>Voice first</div>
+          <h2 class="b-h2" data-r data-d="1">Just speak.<br>She answers.</h2>
+          <p class="b-p" data-r data-d="2">
+            No typing through pain. No forms, no search engines, no second-guessing unreliable sites. Tap once and talk. PrivateNurse listens and responds in a calm, clear voice.
+          </p>
+          <a href="/" class="btn btn-dark" data-r data-d="3">Start talking →</a>
+        </div>
+
+        <div class="b-visual" data-r data-d="2">
+          <div class="voice-stage">
+            <div class="voice-orbit">
+              <div class="v-ring"></div>
+              <div class="v-ring"></div>
+              <div class="v-ring"></div>
+              <div class="voice-btn">
+                <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V4a3 3 0 0 1 3-3zm7 9a7 7 0 0 1-14 0H3a9 9 0 0 0 8 8.94V21H8v2h8v-2h-3v-2.06A9 9 0 0 0 21 10h-2z"/></svg>
+              </div>
+            </div>
+            <div class="waveform">
+              <div class="w-bar"></div><div class="w-bar"></div><div class="w-bar"></div>
+              <div class="w-bar"></div><div class="w-bar"></div><div class="w-bar"></div>
+              <div class="w-bar"></div><div class="w-bar"></div><div class="w-bar"></div>
+            </div>
+            <div class="v-caption">
+              <div class="v-dot"></div>
+              Listening…
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ BENEFIT 3 — PRESCRIPTION ══════════ -->
+  <section class="benefit">
+    <div class="container">
+      <div class="b-grid">
+
+        <div class="b-text">
+          <div class="eyebrow" data-r>Prescription scan</div>
+          <h2 class="b-h2" data-r data-d="1">Your prescriptions,<br>decoded.</h2>
+          <p class="b-p" data-r data-d="2">
+            Point your camera at any pill bottle or label. Get a plain-language breakdown of what it is, how to take it safely, what to avoid, and what side effects actually matter.
+          </p>
+          <a href="/" class="btn btn-dark" data-r data-d="3">Scan a label →</a>
+        </div>
+
+        <div class="b-visual" data-r data-d="2">
+          <div class="rx-card">
+            <div class="rx-label-area">
+              <div class="rx-drug-name">Amoxicillin 500mg</div>
+              <div class="rx-drug-dose">1 capsule · 3× daily · 10 days</div>
+              <div class="rx-line s"></div>
+              <div class="rx-line m"></div>
+              <div class="rx-line l"></div>
+            </div>
+            <div class="rx-analysis">
+              <div class="rx-analy-head">Analysis</div>
+              <div class="rx-row">
+                <span class="rx-icon" style="color:var(--accent)">✓</span>
+                <span>Broad-spectrum antibiotic. Complete the full 10-day course even when you feel better — stopping early causes resistance.</span>
+              </div>
+              <div class="rx-row">
+                <span class="rx-icon" style="color:var(--amber)">⚠</span>
+                <span>Take with food to reduce nausea. Avoid alcohol. Do not take if you are penicillin-allergic.</span>
+              </div>
+              <div class="rx-row">
+                <span class="rx-icon" style="color:var(--red)">!</span>
+                <span>Call your doctor if rash, hives, or difficulty breathing develop — may indicate allergic reaction.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ PRIVACY ══════════ -->
+  <section class="privacy" id="privacy">
+    <div class="container">
+
+      <!-- Header -->
+      <div class="priv-head">
+        <div class="eyebrow" data-r>Private by design</div>
+        <h2 class="priv-h2" data-r data-d="1">Private processing.<br>Deleted after use.</h2>
+        <p class="priv-sub" data-r data-d="2">
+          Every word you speak, every symptom you share — processed in real time and gone the moment your session ends. Nothing stored. Nothing sold. Nothing remembered.
+        </p>
+      </div>
+
+      <!-- Flow diagram -->
+      <div class="priv-flow" data-r data-d="2">
+
+        <div class="priv-node">
+          <div class="priv-node-icon">🎤</div>
+          <div class="priv-node-title">You speak</div>
+          <div class="priv-node-desc">Your voice or text travels over an encrypted connection</div>
+        </div>
+
+        <div class="priv-arr">→</div>
+
+        <div class="priv-node">
+          <div class="priv-node-icon">🔒</div>
+          <div class="priv-node-title">Private processing</div>
+          <div class="priv-node-desc">Venice AI processes your request with zero logging or retention</div>
+        </div>
+
+        <div class="priv-arr">→</div>
+
+        <div class="priv-node">
+          <div class="priv-node-icon green">✓</div>
+          <div class="priv-node-title">You receive guidance</div>
+          <div class="priv-node-desc">A clinical response arrives in real time — calm, clear, and actionable</div>
+        </div>
+
+        <div class="priv-arr">→</div>
+
+        <div class="priv-node dim">
+          <div class="priv-node-icon red">🗑</div>
+          <div class="priv-node-title">Deleted</div>
+          <div class="priv-node-desc">Session ends. No record remains. Nothing retained, ever.</div>
+        </div>
+
+      </div>
+
+      <p class="priv-flow-caption" data-r data-d="3">
+        This is how every single session works. No exceptions.
+      </p>
+
+      <!-- Do / Never columns -->
+      <div class="priv-cols" data-r data-d="3">
+
+        <div class="priv-col col-do">
+          <div class="priv-col-label">What happens</div>
+
+          <div class="priv-item">
+            <div class="priv-item-icon">✓</div>
+            <span>Your question is sent to Venice AI over an encrypted connection</span>
+          </div>
+          <div class="priv-item">
+            <div class="priv-item-icon">✓</div>
+            <span>A clinical response is generated in real time and returned to you</span>
+          </div>
+          <div class="priv-item">
+            <div class="priv-item-icon">✓</div>
+            <span>Voice, text, and images are all processed the same way — privately</span>
+          </div>
+          <div class="priv-item">
+            <div class="priv-item-icon">✓</div>
+            <span>All session data is discarded the moment you close the app</span>
+          </div>
+        </div>
+
+        <div class="priv-col col-no">
+          <div class="priv-col-label">What never happens</div>
+
+          <div class="priv-item">
+            <div class="priv-item-icon">✕</div>
+            <span>Your conversations are not stored or logged anywhere</span>
+          </div>
+          <div class="priv-item">
+            <div class="priv-item-icon">✕</div>
+            <span>No health profile is built on you — not now, not ever</span>
+          </div>
+          <div class="priv-item">
+            <div class="priv-item-icon">✕</div>
+            <span>Your data is never sold, shared, or used for advertising</span>
+          </div>
+          <div class="priv-item">
+            <div class="priv-item-icon">✕</div>
+            <span>Voice recordings and prescription images are not retained</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Venice badge -->
+      <div class="venice-badge" data-r data-d="4">
+        <div class="venice-dot"></div>
+        Powered by <strong>Venice AI</strong> — privacy-first AI infrastructure with no data retention
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════ FEATURES GRID ══════════ -->
+  <section class="features" id="features">
+    <div class="container">
+      <div class="features-head">
+        <div class="eyebrow" data-r>Everything you need</div>
+        <h2 class="features-h2" data-r data-d="1">One nurse.<br>Every situation.</h2>
+        <p class="features-sub" data-r data-d="2">From a common cold to chest pain — PrivateNurse has the training to guide you through it.</p>
+      </div>
+
+      <div class="f-grid">
+
+        <div class="f-card" data-r>
+          <div class="f-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V4a3 3 0 0 1 3-3zm7 9a7 7 0 0 1-14 0H3a9 9 0 0 0 8 8.94V21H8v2h8v-2h-3v-2.06A9 9 0 0 0 21 10h-2z"/></svg>
+          </div>
+          <div class="f-title">Voice Triage</div>
+          <div class="f-desc">Speak your symptoms. Receive a clear urgency level and action plan within seconds.</div>
+        </div>
+
+        <div class="f-card" data-r data-d="1">
+          <div class="f-icon">
+            <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <div class="f-title">Text Chat</div>
+          <div class="f-desc">Prefer to type? Full conversation interface for when you need a moment to gather your thoughts.</div>
+        </div>
+
+        <div class="f-card" data-r data-d="2">
+          <div class="f-icon">
+            <svg viewBox="0 0 24 24"><path d="M15.54 8.46a5 5 0 0 1 0 7.07L17 17a7 7 0 0 0 0-10l-1.46 1.46zM11 5L6 10H2v4h4l5 5V5zm6.07.93a9 9 0 0 1 0 12.14L18.5 19.5a11 11 0 0 0 0-15l-1.43 1.43z"/></svg>
+          </div>
+          <div class="f-title">Voice Responses</div>
+          <div class="f-desc">Hear guidance read back in a calm, clear voice — completely hands-free when it matters most.</div>
+        </div>
+
+        <div class="f-card" data-r data-d="1">
+          <div class="f-icon">
+            <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <div class="f-title">Prescription Scan</div>
+          <div class="f-desc">Point your camera at any label. Get instant, plain-language explanations of your medications.</div>
+        </div>
+
+        <div class="f-card" data-r data-d="2">
+          <div class="f-icon">
+            <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </div>
+          <div class="f-title">Emergency Detection</div>
+          <div class="f-desc">Automatically identifies 911-level emergencies. The first word of every critical response is always right.</div>
+        </div>
+
+        <div class="f-card" data-r data-d="3">
+          <div class="f-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div class="f-title">Total Privacy</div>
+          <div class="f-desc">Venice AI ensures zero logs and zero data retention. Your symptoms never leave your session.</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ CTA ══════════ -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-eyebrow" data-r>Ready when you are</div>
+      <h2 class="cta-h2" data-r data-d="1">Your nurse<br>is waiting.</h2>
+      <p class="cta-sub" data-r data-d="2">
+        No signup. No account. No waiting room. Open the app and ask anything.
+      </p>
+      <div class="cta-actions" data-r data-d="3">
+        <a href="/" class="btn btn-dark" style="font-size:17px; padding:18px 44px;">
+          Open PrivateNurse →
+        </a>
+      </div>
+      <div class="cta-disclaimer" data-r data-d="4">
+        PrivateNurse provides general health guidance and is not a substitute for professional medical care.
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ FOOTER ══════════ -->
+  <footer>
+    <div class="container">
+      <div class="footer-row">
+        <a href="/landing.html" class="footer-logo">
+          <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
+            <rect x="11" y="2" width="10" height="28" rx="3" fill="#00C896"/>
+            <rect x="2" y="11" width="28" height="10" rx="3" fill="#00C896"/>
+          </svg>
+          <span class="footer-word">PrivateNurse</span>
+        </a>
+        <p class="footer-fine">
+          For general guidance only. Not a substitute for professional medical advice, diagnosis, or treatment. In an emergency, call 911.
+        </p>
+        <div class="footer-links">
+          <a href="/" class="footer-link">App</a>
+          <a href="#features" class="footer-link">Features</a>
+          <a href="#privacy" class="footer-link">Privacy</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ── Sticky nav scroll state ──────────────────────────────────
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 48);
+    }, { passive: true });
+
+    // ── Scroll reveal via IntersectionObserver ───────────────────
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('on');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -44px 0px' });
+
+    document.querySelectorAll('[data-r]').forEach(el => revealObserver.observe(el));
+
+    // ── Smooth anchor scrolling ──────────────────────────────────
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        const id = a.getAttribute('href');
+        const target = document.querySelector(id);
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>

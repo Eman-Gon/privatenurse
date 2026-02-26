@@ -1,0 +1,295 @@
+<!doctype html>
+<!-- Landing page: blush/beige marketing surface -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PrivateNurse - AI Medical Triage</title>
+    <style>
+      :root {
+        --primary: #c85d51;
+        --secondary: #f6d4ce;
+        --accent: #f28e7c;
+        --text: #4e3b30;
+        --bg: #f4efe5;
+        --surface: #fffdf8;
+        --muted: #7b6654;
+        --header-bg: #f7c9c6;
+        --values-bg: #e5dcc9;
+        --card-border: rgba(79, 65, 52, 0.08);
+        --button-shadow: rgba(200, 93, 81, 0.35);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", "Trebuchet MS", system-ui, sans-serif;
+        line-height: 1.6;
+        color: var(--text);
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+      }
+
+      .container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 2rem;
+      }
+
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 2rem;
+        background: var(--header-bg);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        position: sticky;
+        top: 0;
+        z-index: 20;
+      }
+
+      .logo {
+        font-weight: 800;
+        font-size: 2rem;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .hero {
+        text-align: center;
+        padding: 5rem 1rem;
+        background: linear-gradient(180deg, #fffaf7 0%, #f3ece0 70%, #f4efe5 100%);
+      }
+
+      .hero h1 {
+        font-size: clamp(2.1rem, 6vw, 4.2rem);
+        margin-bottom: 1rem;
+        color: #38281f;
+        line-height: 1.1;
+      }
+
+      .hero p {
+        font-size: 1.28rem;
+        color: var(--muted);
+        max-width: 700px;
+        margin: 0 auto 2rem;
+      }
+
+      .btn {
+        display: inline-block;
+        background: var(--accent);
+        color: white;
+        padding: 1rem 2rem;
+        border-radius: 50px;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 1.1rem;
+        transition: transform 0.2s, background 0.2s;
+        box-shadow: 0 10px 20px -12px var(--button-shadow);
+      }
+
+      .btn:hover {
+        background: #dd715f;
+        transform: translateY(-2px);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 2rem;
+        margin: 4rem 0;
+      }
+
+      .card {
+        background: var(--surface);
+        padding: 2rem;
+        border-radius: 1rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        border: 1px solid var(--card-border);
+      }
+
+      .card h3 {
+        color: var(--text);
+        margin-top: 0;
+      }
+
+      .section-title {
+        text-align: center;
+        font-size: clamp(2rem, 4vw, 3.3rem);
+        color: var(--text);
+        margin-bottom: 3rem;
+      }
+
+      .values-section {
+        background: var(--values-bg);
+        color: var(--text);
+        padding: 4rem 2rem;
+        text-align: center;
+      }
+
+      .values-section h2 {
+        color: #38281f;
+        margin-bottom: 3rem;
+        font-size: clamp(2rem, 4vw, 3rem);
+      }
+
+      .values-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        max-width: 1000px;
+        margin: 0 auto;
+      }
+
+      .value-item h3 {
+        color: var(--accent);
+      }
+
+      footer {
+        text-align: center;
+        padding: 2rem;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      @media (max-width: 700px) {
+        header {
+          padding: 0.9rem 1rem;
+        }
+
+        .logo {
+          font-size: 1.6rem;
+        }
+
+        .container {
+          padding: 1.1rem;
+        }
+
+        .hero {
+          padding: 3.2rem 0.75rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo"><span>➕</span> PrivateNurse</div>
+      <a
+        href="/app.html"
+        class="btn"
+        style="padding: 0.55rem 1.45rem; font-size: 1rem"
+        >Launch App</a
+      >
+    </header>
+
+    <section class="hero">
+      <div class="container">
+        <h1>Professional Triage.<br />Instant Peace of Mind.</h1>
+        <p>
+          An AI-powered medical assistant that listens, sees, and guides you
+          through health concerns with the expertise of a 20-year veteran nurse.
+        </p>
+        <a href="/app.html" class="btn">Start Consultation Now</a>
+      </div>
+    </section>
+
+    <div class="container">
+      <h2 class="section-title">Who is PrivateNurse for?</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>🏠 For Home Care</h3>
+          <p>
+            Unsure if a fever or injury needs the ER? Get immediate,
+            clinically-grounded triage advice to decide between emergency care,
+            urgent care, or home rest.
+          </p>
+        </div>
+        <div class="card">
+          <h3>💊 For Medication Management</h3>
+          <p>
+            Confused by a prescription label? Simply snap a photo. PrivateNurse
+            analyzes dosage, interactions, and side effects instantly.
+          </p>
+        </div>
+        <div class="card">
+          <h3>🛡️ For Privacy Seekers</h3>
+          <p>
+            Powered by Venice.ai, your health data remains private. No judgment,
+            just objective, safe medical guidance when you need it most.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="values-section">
+      <h2>Our Core Values</h2>
+      <div class="values-grid">
+        <div class="value-item">
+          <h3>Safety First</h3>
+          <p>
+            We prioritize identifying emergencies immediately. Our "Triage
+            First" protocol ensures critical conditions are flagged before
+            offering advice.
+          </p>
+        </div>
+        <div class="value-item">
+          <h3>Harm Minimization</h3>
+          <p>
+            We understand not everyone can go to the hospital. We provide the
+            safest possible actionable advice for your specific situation.
+          </p>
+        </div>
+        <div class="value-item">
+          <h3>Accessibility</h3>
+          <p>
+            Voice-first interaction and visual analysis make healthcare guidance
+            accessible to everyone, regardless of tech skills.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <h2 class="section-title">Why it's Better</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>🗣️ Voice & Vision</h3>
+          <p>
+            Don't just type. Speak naturally to explain symptoms, and upload
+            photos of injuries or pill bottles for precise analysis.
+          </p>
+        </div>
+        <div class="card">
+          <h3>⚡ Instant Triage</h3>
+          <p>
+            Skip the waiting room for minor questions. Get an immediate
+            assessment of urgency: Emergency, Urgent, or Routine.
+          </p>
+        </div>
+        <div class="card">
+          <h3>🧠 Context Aware</h3>
+          <p>
+            Remembers your conversation context and adapts advice based on your
+            constraints and available resources.
+          </p>
+        </div>
+      </div>
+      <div style="text-align: center; margin-top: 1.5rem">
+        <a href="/app.html" class="btn">Talk to PrivateNurse</a>
+      </div>
+    </div>
+
+    <footer>
+      <p>
+        PrivateNurse is an AI assistant for informational purposes only.
+        <br />Always call 911 in a life-threatening emergency.
+      </p>
+      <p>&copy; 2024 PrivateNurse Project</p>
+    </footer>
+  </body>
+</html>

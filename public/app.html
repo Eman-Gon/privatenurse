@@ -1,0 +1,1558 @@
+<!doctype html>
+<!-- Consultation app page: dark voice + scan workspace -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PrivateNurse - Consultation</title>
+    <style>
+      :root {
+        --primary: #c85d51;
+        --secondary: #f6d4ce;
+        --accent: #f28e7c;
+        --text: #4e3b30;
+        --bg: #f4efe5;
+        --bg-elev: #f7f2e9;
+        --bg-surface: #fffdf8;
+        --bg-card: #fff5f2;
+        --muted: #7b6654;
+        --line: rgba(79, 65, 52, 0.12);
+        --header-bg: #f7c9c6;
+        --danger: #c85d51;
+        --glow: rgba(200, 93, 81, 0.28);
+        --button-shadow: rgba(200, 93, 81, 0.35);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        height: 100vh;
+        font-family: "Segoe UI", "Trebuchet MS", system-ui, sans-serif;
+        color: var(--text);
+        background-image: linear-gradient(180deg, rgba(255,250,247,0.55) 0%, rgba(244,239,229,0.55) 100%);
+        background-color: #f4efe5;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      header {
+        background: var(--header-bg);
+        border-bottom: 1px solid rgba(200, 93, 81, 0.18);
+        padding: 0.95rem 1.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        transition: background-color 1.2s ease;
+      }
+
+      .logo {
+        color: var(--text);
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        font-size: 1.75rem;
+        font-weight: 700;
+      }
+
+      .logo span {
+        font-size: 1.2rem;
+      }
+
+      .privacy-pill {
+        border: 1px solid rgba(200, 93, 81, 0.38);
+        background: rgba(246, 212, 206, 0.55);
+        color: var(--primary);
+        border-radius: 999px;
+        font-size: 0.8rem;
+        padding: 0.38rem 0.78rem;
+        font-weight: 600;
+      }
+
+      .tabs {
+        display: flex;
+        border-bottom: 1px solid var(--line);
+        background: var(--bg-elev);
+      }
+
+      .tab {
+        flex: 1;
+        background: transparent;
+        border: none;
+        color: var(--muted);
+        padding: 0.85rem 0.5rem;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 600;
+        border-bottom: 2px solid transparent;
+        text-align: center;
+      }
+
+      .tab.active {
+        color: var(--primary);
+        border-bottom-color: var(--primary);
+      }
+
+      .status-line {
+        text-align: center;
+        padding: 0.6rem 1rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--muted);
+        border-bottom: 1px solid var(--line);
+        background: var(--bg-surface);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        transition: background 0.4s, color 0.4s, border-color 0.4s;
+      }
+
+      .status-line.active {
+        background: #fff3ef;
+        color: #9a3828;
+        border-bottom-color: rgba(200, 93, 81, 0.3);
+      }
+
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--muted);
+        flex-shrink: 0;
+        transition: background 0.4s;
+      }
+
+      .status-line.active .status-dot {
+        background: #c85d51;
+        animation: dot-pulse 2s infinite;
+      }
+
+      @keyframes dot-pulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.5; transform: scale(0.7); }
+      }
+
+      main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      .panel {
+        flex: 1;
+        min-height: 0;
+        display: none;
+      }
+
+      .panel.active {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      #chat-container {
+        flex: 1;
+        overflow-y: auto;
+        padding: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        max-width: 960px;
+        margin: 0 auto;
+        width: 100%;
+        min-height: 0;
+      }
+
+      .message {
+        max-width: min(760px, 86%);
+        padding: 1rem;
+        border-radius: 0.95rem;
+        line-height: 1.52;
+        position: relative;
+        word-wrap: break-word;
+      }
+
+      .message.user {
+        align-self: flex-end;
+        background: linear-gradient(120deg, #c85d51, #f28e7c);
+        color: #fff;
+        border-bottom-right-radius: 0.25rem;
+      }
+
+      .message.assistant {
+        align-self: flex-start;
+        background: var(--bg-surface);
+        border: 1px solid var(--line);
+        color: var(--text);
+        border-bottom-left-radius: 0.25rem;
+        box-shadow: 0 2px 6px rgba(79, 65, 52, 0.06);
+      }
+
+      .message.system {
+        align-self: center;
+        background: rgba(123, 102, 84, 0.1);
+        color: var(--muted);
+        font-size: 0.86rem;
+        padding: 0.5rem 0.9rem;
+      }
+
+      .urgency-badge {
+        display: inline-block;
+        padding: 0.24rem 0.72rem;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 0.82rem;
+        margin-bottom: 0.45rem;
+        text-transform: uppercase;
+      }
+
+      .urgency-emergency {
+        background: rgba(200, 93, 81, 0.12);
+        color: #b84035;
+        border: 1px solid rgba(200, 93, 81, 0.4);
+      }
+
+      .urgency-urgent {
+        background: rgba(200, 130, 50, 0.12);
+        color: #a0621a;
+        border: 1px solid rgba(200, 130, 50, 0.4);
+      }
+
+      .urgency-routine {
+        background: rgba(80, 160, 100, 0.12);
+        color: #3a7a50;
+        border: 1px solid rgba(80, 160, 100, 0.4);
+      }
+
+      #input-area {
+        border-top: 1px solid var(--line);
+        background: var(--bg-surface);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.9rem 1.2rem;
+        max-width: 960px;
+        margin: 0 auto;
+        width: 100%;
+        position: sticky;
+        bottom: 0;
+        z-index: 3;
+      }
+
+      .action-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.22rem;
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        padding: 0.35rem 0.5rem;
+        border-radius: 10px;
+        transition: background 0.15s, color 0.15s, transform 0.1s;
+        flex-shrink: 0;
+        font-size: 1.55rem;
+        line-height: 1;
+      }
+
+      .action-btn:hover {
+        background: rgba(200, 93, 81, 0.1);
+        color: var(--primary);
+      }
+
+      .action-btn:active {
+        transform: scale(0.93);
+        background: rgba(200, 93, 81, 0.22);
+        color: var(--primary);
+      }
+
+      .action-label {
+        font-size: 0.68rem;
+        font-weight: 600;
+        text-align: center;
+        font-family: inherit;
+        line-height: 1.3;
+        max-width: 88px;
+      }
+
+      textarea {
+        flex: 1;
+        padding: 0.6rem 0.88rem;
+        border: 1px solid rgba(79, 65, 52, 0.2);
+        border-radius: 14px;
+        resize: none;
+        height: 38px;
+        font-family: inherit;
+        font-size: 0.95rem;
+        outline: none;
+        color: var(--text);
+        background: #fffaf7;
+      }
+
+      textarea::placeholder {
+        color: var(--muted);
+      }
+
+      textarea:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 2px rgba(200, 93, 81, 0.14);
+      }
+
+      .icon-btn {
+        border: none;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: 0.18s ease;
+        font-size: 1.05rem;
+        flex-shrink: 0;
+        color: #fff;
+        background: linear-gradient(145deg, #c85d51, #e06a5e);
+      }
+
+      .icon-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 18px -12px var(--button-shadow);
+      }
+
+      .icon-btn:active {
+        transform: scale(0.93);
+        background: linear-gradient(145deg, #b84035, #c95048);
+        box-shadow: 0 1px 4px -2px var(--button-shadow);
+      }
+
+      .icon-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .send-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.22rem;
+        border: none;
+        border-radius: 10px;
+        padding: 0.42rem 0.65rem;
+        cursor: pointer;
+        flex-shrink: 0;
+        color: #fff;
+        background: linear-gradient(145deg, #c85d51, #e06a5e);
+        transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+        font-size: 1.1rem;
+        line-height: 1;
+        font-family: inherit;
+      }
+
+      .send-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 18px -10px var(--button-shadow);
+      }
+
+      .send-btn:active {
+        transform: scale(0.93);
+        background: linear-gradient(145deg, #b84035, #c95048);
+        box-shadow: 0 1px 4px -2px var(--button-shadow);
+      }
+
+      .send-btn .action-label {
+        font-size: 0.62rem;
+        max-width: none;
+        color: rgba(255, 255, 255, 0.88);
+      }
+
+      #audio-bar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.9rem;
+        background: #fff3ef;
+        border-top: 1px solid rgba(200, 93, 81, 0.15);
+        padding: 0.65rem 1.2rem;
+        font-size: 0.87rem;
+        font-weight: 600;
+        color: var(--primary);
+        width: 100%;
+      }
+
+      #pause-resume-btn {
+        border: none;
+        border-radius: 50px;
+        padding: 0.3rem 0.82rem;
+        background: var(--primary);
+        color: #fff;
+        font-size: 0.84rem;
+        font-weight: 700;
+        cursor: pointer;
+        font-family: inherit;
+        transition: background 0.15s, transform 0.1s;
+      }
+
+      #pause-resume-btn:hover {
+        background: #b84035;
+      }
+
+      #pause-resume-btn:active {
+        transform: scale(0.93);
+        background: #a8342a;
+      }
+
+      #live-transcript {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.55rem 1.2rem;
+        background: rgba(200, 93, 81, 0.05);
+        border-top: 1px solid rgba(200, 93, 81, 0.1);
+        font-size: 0.95rem;
+        color: var(--text);
+        max-width: 960px;
+        margin: 0 auto;
+        width: 100%;
+        min-height: 2.2rem;
+      }
+
+      #live-text {
+        flex: 1;
+        font-style: italic;
+        color: var(--text);
+      }
+
+      #live-text::after {
+        content: '|';
+        margin-left: 1px;
+        color: var(--primary);
+        font-style: normal;
+        animation: blink 1s step-end infinite;
+      }
+
+      @keyframes blink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0; }
+      }
+
+      #mic-btn.recording {
+        background: rgba(200, 93, 81, 0.14);
+        color: #b84035;
+        animation: mic-glow 1.2s infinite;
+      }
+
+      textarea.pending-review {
+        background: #fffbeb;
+        border-color: #f59e0b;
+        box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+      }
+
+      #transcription-warning {
+        padding: 0.38rem 1.2rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #92400e;
+        background: rgba(245, 158, 11, 0.1);
+        border-top: 1px solid rgba(245, 158, 11, 0.22);
+        text-align: center;
+      }
+
+      @keyframes mic-glow {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(200, 93, 81, 0.55); }
+        50% { box-shadow: 0 0 0 9px rgba(200, 93, 81, 0); }
+      }
+
+      .severity-bar-wrap {
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .severity-label-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-size: 1rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        color: var(--text);
+      }
+
+      .severity-score-num {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--text);
+        letter-spacing: -0.02em;
+      }
+
+      .severity-track {
+        height: 18px;
+        background: rgba(79, 65, 52, 0.1);
+        border-radius: 999px;
+        overflow: hidden;
+      }
+
+      .severity-fill {
+        height: 100%;
+        border-radius: 999px;
+        width: 0;
+        transition: width 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .scan-wrap {
+        flex: 1;
+        padding: 1.5rem 1rem 2.5rem;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        overflow-y: auto;
+      }
+
+      .upload-card {
+        width: min(620px, 100%);
+        background: var(--bg-surface);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 2rem 1.75rem;
+        box-shadow: 0 4px 16px rgba(79, 65, 52, 0.07);
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+
+      .upload-hero {
+        text-align: center;
+      }
+
+      .upload-icon {
+        font-size: 3.8rem;
+        line-height: 1;
+        margin-bottom: 0.8rem;
+      }
+
+      .upload-title {
+        font-size: 1.45rem;
+        font-weight: 800;
+        color: var(--text);
+        margin: 0 0 0.5rem;
+        line-height: 1.2;
+      }
+
+      .upload-sub {
+        color: var(--muted);
+        font-size: 0.97rem;
+        margin: 0;
+        line-height: 1.5;
+      }
+
+      .upload-steps {
+        display: flex;
+        flex-direction: column;
+        gap: 0.7rem;
+        background: rgba(244, 239, 229, 0.65);
+        border-radius: 14px;
+        padding: 1.1rem 1.5rem;
+      }
+
+      .upload-step {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        font-size: 0.95rem;
+        color: var(--text);
+        line-height: 1.45;
+      }
+
+      .step-num {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--primary);
+        color: #fff;
+        font-size: 0.72rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 0.12rem;
+      }
+
+      .upload-btns {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .upload-btn-primary {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.55rem;
+        padding: 1rem 1.5rem;
+        border: none;
+        border-radius: 14px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        background: linear-gradient(90deg, #c85d51, #f28e7c);
+        color: #fff;
+        transition: transform 0.15s, box-shadow 0.15s;
+        box-shadow: 0 6px 18px -8px var(--button-shadow);
+        font-family: inherit;
+      }
+
+      .upload-btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 24px -8px var(--button-shadow);
+      }
+
+      .upload-btn-secondary {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.55rem;
+        padding: 0.9rem 1.5rem;
+        border: 1.5px solid rgba(200, 93, 81, 0.35);
+        border-radius: 14px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        background: rgba(246, 212, 206, 0.3);
+        color: var(--primary);
+        transition: background 0.15s, border-color 0.15s;
+        font-family: inherit;
+      }
+
+      .upload-btn-secondary:hover {
+        background: rgba(246, 212, 206, 0.65);
+        border-color: rgba(200, 93, 81, 0.55);
+      }
+
+      .upload-example {
+        text-align: center;
+        font-size: 0.84rem;
+        color: var(--muted);
+        margin: -0.5rem 0 0;
+      }
+
+      .upload-preview-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .upload-preview-wrap img {
+        max-width: 100%;
+        max-height: 300px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        box-shadow: 0 2px 8px rgba(79, 65, 52, 0.08);
+      }
+
+      .preview-actions {
+        display: flex;
+        gap: 0.75rem;
+        width: 100%;
+      }
+
+      .preview-actions .upload-btn-primary {
+        flex: 1;
+      }
+
+      .btn-clear {
+        border: none;
+        border-radius: 12px;
+        padding: 0.76rem 1rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        color: var(--muted);
+        background: rgba(123, 102, 84, 0.12);
+        font-family: inherit;
+        transition: background 0.15s;
+      }
+
+      .btn-clear:hover {
+        background: rgba(123, 102, 84, 0.22);
+      }
+
+      .scan-result {
+        background: var(--bg-card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 1.1rem 1.2rem;
+        color: var(--text);
+        line-height: 1.6;
+        white-space: pre-wrap;
+        font-size: 0.97rem;
+      }
+
+      #upload-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(78, 59, 48, 0.45);
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+      }
+
+      .modal-content {
+        background: var(--bg-surface);
+        border: 1px solid var(--line);
+        color: var(--text);
+        padding: 1.2rem;
+        border-radius: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        width: min(90vw, 340px);
+        box-shadow: 0 8px 24px rgba(78, 59, 48, 0.12);
+      }
+
+      .modal-option {
+        background: rgba(246, 212, 206, 0.35);
+        border: 1px solid var(--line);
+        padding: 0.82rem;
+        border-radius: 10px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+
+      .modal-option:hover {
+        border-color: rgba(200, 93, 81, 0.4);
+        background: rgba(242, 142, 124, 0.18);
+      }
+
+      .modal-close {
+        align-self: flex-end;
+        background: none;
+        border: none;
+        color: var(--muted);
+        cursor: pointer;
+        font-size: 1.45rem;
+        padding: 0;
+        line-height: 1;
+      }
+
+      @keyframes pulse {
+        0% {
+          box-shadow: 0 0 0 0 rgba(200, 93, 81, 0.45);
+        }
+        70% {
+          box-shadow: 0 0 0 10px rgba(200, 93, 81, 0);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(200, 93, 81, 0);
+        }
+      }
+
+      @media (max-width: 760px) {
+        header {
+          padding: 0.82rem 0.9rem;
+        }
+
+        .logo {
+          font-size: 1.45rem;
+        }
+
+        .privacy-pill {
+          display: none;
+        }
+
+        .tab {
+          padding-inline: 0.35rem;
+        }
+
+        #chat-container {
+          padding: 0.9rem;
+        }
+
+        .message {
+          max-width: 94%;
+        }
+
+        #input-area {
+          padding: 0.75rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="/" class="logo"><span>➕</span> PrivateNurse</a>
+      <div class="privacy-pill">Private processing · deleted after use</div>
+    </header>
+
+    <nav class="tabs" aria-label="Consultation sections">
+      <button class="tab active" id="voice-tab">Voice Consult</button>
+      <button class="tab" id="scan-tab">Scan Prescription</button>
+      <button class="tab injury-tab" id="injury-tab">Injury Camera</button>
+    </nav>
+
+    <div class="status-line" id="status-line">
+      <span class="status-dot" id="status-dot"></span>
+      <span id="status-text">Private session · Closing this tab permanently deletes everything</span>
+    </div>
+
+    <main>
+      <section class="panel active" id="voice-panel">
+        <div id="chat-container">
+          <div class="message assistant">
+            Hello. I'm PrivateNurse. I can help you triage symptoms, understand
+            medications, or assess injuries.<br /><br />
+            <strong>How can I help you today?</strong>
+          </div>
+        </div>
+
+        <div id="audio-bar" hidden>
+          <span id="audio-label">🔊 Speaking…</span>
+          <button id="pause-resume-btn">⏸ Pause</button>
+        </div>
+        <div id="live-transcript" hidden>
+          <span id="live-text">Listening…</span>
+        </div>
+        <div id="transcription-warning" hidden>Did we hear you correctly? Tap to edit, or tap the mic to re-record.</div>
+        <div id="input-area">
+          <button class="action-btn" id="upload-btn" title="Upload injury or medication photo" aria-label="Add photo">
+            <span>📷</span>
+            <span class="action-label">Upload injury or medication photo</span>
+          </button>
+          <button class="action-btn" id="mic-btn" title="Tap to speak — release when done" aria-label="Record voice">
+            <span>🎤</span>
+            <span class="action-label" id="mic-label">Tap to Speak</span>
+          </button>
+          <textarea
+            id="message-input"
+            placeholder="Describe your symptoms…"
+            rows="1"
+          ></textarea>
+          <button class="send-btn" id="send-btn" title="Send message" aria-label="Send message">
+            <span>➤</span>
+            <span class="action-label">Send message</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="panel" id="scan-panel">
+        <div class="scan-wrap">
+          <div class="upload-card">
+
+            <div id="rx-default">
+              <div class="upload-hero">
+                <div class="upload-icon">💊</div>
+                <h2 class="upload-title">Take a Photo of Your Medication</h2>
+                <p class="upload-sub">We'll read the label and explain dosage, interactions, and side effects in plain English.</p>
+              </div>
+              <div class="upload-steps">
+                <div class="upload-step">
+                  <span class="step-num">1</span>
+                  Point your camera at the pill bottle, prescription bag, or medication box
+                </div>
+                <div class="upload-step">
+                  <span class="step-num">2</span>
+                  Tap <strong>Take Photo</strong> — or pick an existing photo from your gallery
+                </div>
+                <div class="upload-step">
+                  <span class="step-num">3</span>
+                  Get an instant plain-English explanation of what it is and how to use it
+                </div>
+              </div>
+              <div class="upload-btns">
+                <button class="upload-btn-primary" id="rx-camera-btn">📷 Take Photo</button>
+                <button class="upload-btn-secondary" id="rx-gallery-btn">📁 Choose from Gallery</button>
+              </div>
+              <p class="upload-example">Works with: pill bottles · prescription bags · blister packs · medication boxes</p>
+            </div>
+
+            <div id="rx-preview-state" hidden>
+              <div class="upload-preview-wrap">
+                <img id="scan-preview" alt="Prescription preview" />
+                <div class="preview-actions">
+                  <button class="upload-btn-primary" id="analyze-btn">🔍 Analyze Prescription</button>
+                  <button class="btn-clear" id="clear-scan-btn" type="button">✕ Clear</button>
+                </div>
+              </div>
+              <div class="scan-result" id="scan-result" hidden></div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="injury-panel">
+        <div class="scan-wrap">
+          <div class="upload-card">
+            <div class="upload-hero">
+              <div class="upload-icon">🩹</div>
+              <h2 class="upload-title">Show Us Where It Hurts</h2>
+              <p class="upload-sub">Take a photo of the injury and we'll tell you how urgent it is and exactly what to do next.</p>
+            </div>
+            <div class="upload-steps">
+              <div class="upload-step">
+                <span class="step-num">1</span>
+                Make sure the injury is well-lit and clearly visible in the photo
+              </div>
+              <div class="upload-step">
+                <span class="step-num">2</span>
+                Tap <strong>Take Photo</strong> — or choose an existing photo from your gallery
+              </div>
+              <div class="upload-step">
+                <span class="step-num">3</span>
+                Get an urgency rating — Emergency, Urgent, or Routine — with clear next steps
+              </div>
+            </div>
+            <div class="upload-btns">
+              <button class="upload-btn-primary" id="injury-camera-btn">📷 Take Photo of Injury</button>
+              <button class="upload-btn-secondary" id="injury-gallery-btn">📁 Choose from Gallery</button>
+            </div>
+            <p class="upload-example">Works with: cuts · burns · bruises · rashes · swelling · insect bites · skin reactions</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="upload-modal">
+      <div class="modal-content">
+        <button class="modal-close" id="close-modal" aria-label="Close">✕</button>
+        <button class="modal-option" onclick="triggerUpload('camera')">
+          📷 <span>Take Photo</span>
+        </button>
+        <button class="modal-option" onclick="triggerUpload('gallery')">
+          📁 <span>Choose from Gallery</span>
+        </button>
+      </div>
+    </div>
+
+    <input type="file" id="file-input" style="display: none" accept="image/*" />
+
+    <script>
+      const chatContainer = document.getElementById("chat-container");
+      const messageInput = document.getElementById("message-input");
+      const sendBtn = document.getElementById("send-btn");
+      const micBtn = document.getElementById("mic-btn");
+      const micLabel = document.getElementById("mic-label");
+      const liveTranscript = document.getElementById("live-transcript");
+      const liveText = document.getElementById("live-text");
+      const uploadBtn = document.getElementById("upload-btn");
+      const uploadModal = document.getElementById("upload-modal");
+      const closeModal = document.getElementById("close-modal");
+      const audioBar = document.getElementById("audio-bar");
+      const audioLabel = document.getElementById("audio-label");
+      const pauseResumeBtn = document.getElementById("pause-resume-btn");
+      const fileInput = document.getElementById("file-input");
+      const voiceTab = document.getElementById("voice-tab");
+      const scanTab = document.getElementById("scan-tab");
+      const injuryTab = document.getElementById("injury-tab");
+      const voicePanel = document.getElementById("voice-panel");
+      const scanPanel = document.getElementById("scan-panel");
+      const injuryPanel = document.getElementById("injury-panel");
+      const scanPreview = document.getElementById("scan-preview");
+      const rxDefault = document.getElementById("rx-default");
+      const rxPreviewState = document.getElementById("rx-preview-state");
+      const analyzeBtn = document.getElementById("analyze-btn");
+      const clearScanBtn = document.getElementById("clear-scan-btn");
+      const scanResult = document.getElementById("scan-result");
+
+      const statusLine = document.getElementById("status-line");
+      const statusText = document.getElementById("status-text");
+      const transcriptionWarning = document.getElementById("transcription-warning");
+
+      let conversationHistory = [];
+      let isRecording = false;
+      let mediaRecorder;
+      let audioChunks = [];
+      let uploadMode = ""; // 'analyze' or 'injury'
+      let activeScanFile = null;
+      let sessionActive = false;
+      let currentAudio = null;
+      let audioUnlocked = false;
+      let pendingTranscription = false;
+      const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let recognition = null;
+      let liveTranscriptText = "";
+
+      function isGarbledTranscription(text) {
+        if (!text || text.length < 10) return false;
+        const t = text.trim();
+        const len = t.length;
+        // Exact first-half / second-half repetition
+        if (len % 2 === 0) {
+          const half = len / 2;
+          if (t.slice(0, half) === t.slice(half)) return true;
+        }
+        // Prefix repetition at various midpoints
+        for (let i = Math.floor(len * 0.35); i <= Math.floor(len * 0.65); i++) {
+          const prefix = t.slice(0, i);
+          if (t.slice(i).startsWith(prefix)) return true;
+        }
+        // Word-level repetition
+        const words = t.split(/\s+/);
+        if (words.length >= 6) {
+          const half = Math.floor(words.length / 2);
+          if (words.slice(0, half).join(" ") === words.slice(half, half * 2).join(" ")) return true;
+        }
+        return false;
+      }
+
+      function showTranscriptionWarning(text) {
+        pendingTranscription = true;
+        messageInput.value = text;
+        messageInput.classList.add("pending-review");
+        transcriptionWarning.hidden = false;
+      }
+
+      function clearTranscriptionWarning() {
+        pendingTranscription = false;
+        messageInput.classList.remove("pending-review");
+        transcriptionWarning.hidden = true;
+      }
+
+      function unlockAudio() {
+        if (audioUnlocked) return;
+        audioUnlocked = true;
+        // Play a silent sound during the user gesture so the browser allows
+        // autoplay later when the TTS response arrives asynchronously.
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const buf = ctx.createBuffer(1, 1, 22050);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(ctx.destination);
+        src.start(0);
+        ctx.close();
+      }
+
+      function markSessionActive() {
+        if (sessionActive) return;
+        sessionActive = true;
+        statusLine.classList.add("active");
+        statusText.textContent = "Session active · Exiting permanently deletes all data";
+      }
+
+      window.addEventListener("beforeunload", (e) => {
+        if (sessionActive) {
+          e.preventDefault();
+          e.returnValue = "Leaving will permanently delete your session. Nothing can be recovered.";
+        }
+      });
+
+      function setActiveTab(tabName) {
+        [voiceTab, scanTab, injuryTab].forEach(t => t.classList.remove("active"));
+        [voicePanel, scanPanel, injuryPanel].forEach(p => p.classList.remove("active"));
+        if (tabName === "scan") {
+          scanTab.classList.add("active");
+          scanPanel.classList.add("active");
+        } else if (tabName === "injury") {
+          injuryTab.classList.add("active");
+          injuryPanel.classList.add("active");
+        } else {
+          voiceTab.classList.add("active");
+          voicePanel.classList.add("active");
+        }
+      }
+
+      voiceTab.addEventListener("click", () => setActiveTab("voice"));
+      scanTab.addEventListener("click", () => setActiveTab("scan"));
+      injuryTab.addEventListener("click", () => setActiveTab("injury"));
+
+      function scrollToBottom() {
+        setTimeout(() => {
+          chatContainer.scrollTop = chatContainer.scrollHeight;
+        }, 100);
+      }
+
+      function appendMessage(role, htmlContent) {
+        const div = document.createElement("div");
+        div.className = `message ${role}`;
+        div.innerHTML = htmlContent;
+        chatContainer.appendChild(div);
+        scrollToBottom();
+        return div;
+      }
+
+      function getSeverityLabel(score) {
+        if (score <= 3) return "Safe to wait";
+        if (score <= 6) return "Worth monitoring";
+        if (score <= 8) return "See a doctor today";
+        return "Call 911 now";
+      }
+
+      function getSeverityColor(score) {
+        if (score <= 4) return "#4caf75";
+        if (score <= 7) return "#d4982a";
+        return "#c85d51";
+      }
+
+      // Set body transition once at load so color shifts are always animated
+      document.body.style.transition = "background-color 1.5s ease";
+
+      function updateAmbientColor(score) {
+        const header = document.querySelector("header");
+        let bodyBg, headerBg;
+        if (score <= 3) {
+          bodyBg = "#dff2e6";
+          headerBg = "#c4e8cb";
+        } else if (score <= 6) {
+          bodyBg = "#f4efe5";
+          headerBg = "#f7c9c6";
+        } else if (score <= 8) {
+          bodyBg = "#fcefd6";
+          headerBg = "#f7e0b0";
+        } else {
+          bodyBg = "#fad8d8";
+          headerBg = "#f7b8b5";
+        }
+        document.body.style.backgroundColor = bodyBg;
+        if (header) header.style.backgroundColor = headerBg;
+      }
+
+      function renderSeverityBar(score) {
+        if (!score || score < 1 || score > 10) return "";
+        const pct = (score / 10) * 100;
+        const color = getSeverityColor(score);
+        const label = getSeverityLabel(score);
+        return `<div class="severity-bar-wrap">
+          <div class="severity-label-row">
+            <span>${label}</span>
+            <span class="severity-score-num">${score}/10</span>
+          </div>
+          <div class="severity-track">
+            <div class="severity-fill" style="background:${color}" data-pct="${pct}"></div>
+          </div>
+        </div>`;
+      }
+
+      async function sendMessage() {
+        const text = messageInput.value.trim();
+        if (!text) return;
+        clearTranscriptionWarning();
+
+        if (currentAudio) {
+          currentAudio.pause();
+          currentAudio = null;
+          setAudioBar(false);
+        }
+
+        markSessionActive();
+        messageInput.value = "";
+        appendMessage("user", text);
+        conversationHistory.push({ role: "user", content: text });
+
+        const loadingId = "loading-" + Date.now();
+        appendMessage("assistant", `<span id="${loadingId}">Thinking...</span>`);
+
+        try {
+          const res = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ messages: conversationHistory }),
+          });
+          const data = await res.json();
+
+          const loadingEl = document.getElementById(loadingId);
+          if (loadingEl) loadingEl.parentElement.remove();
+
+          if (data.error) {
+            appendMessage("system", "Error: " + data.error);
+            return;
+          }
+
+          const reply = data.reply;
+          conversationHistory.push({ role: "assistant", content: reply });
+          const formattedReply = reply
+            .replace(/\n/g, "<br>")
+            .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+
+          const msgDiv = appendMessage(
+            "assistant",
+            renderSeverityBar(data.severity) + formattedReply
+          );
+          if (data.model_used || data.model_requested) {
+            const requested = data.model_requested || "unknown";
+            const used = data.model_used || "unknown";
+            appendMessage("system", `Model requested: ${requested} | Provider used: ${used}`);
+          }
+          scrollToBottom();
+          if (data.severity) {
+            updateAmbientColor(data.severity);
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+              const fill = msgDiv.querySelector(".severity-fill");
+              if (fill) fill.style.width = fill.dataset.pct + "%";
+              scrollToBottom();
+            }));
+          }
+          playTTS(reply);
+        } catch (err) {
+          console.error(err);
+          appendMessage("system", "Connection failed.");
+        }
+      }
+
+      function setAudioBar(visible) {
+        audioBar.hidden = !visible;
+      }
+
+      function setPauseBtn(paused) {
+        pauseResumeBtn.textContent = paused ? "▶ Play" : "⏸ Pause";
+      }
+
+      async function playTTS(text) {
+        try {
+          if (currentAudio) {
+            currentAudio.pause();
+            currentAudio = null;
+          }
+
+          const res = await fetch("/api/tts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text }),
+          });
+          if (!res.ok) return;
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          currentAudio = new Audio(url);
+
+          currentAudio.addEventListener("ended", () => {
+            setAudioBar(false);
+            currentAudio = null;
+          });
+
+          setAudioBar(true);
+          scrollToBottom();
+          setPauseBtn(false);
+          currentAudio.play().catch(() => {
+            // Autoplay blocked — show Play button so user can tap to start
+            setPauseBtn(true);
+          });
+        } catch (e) {
+          console.error("TTS failed", e);
+        }
+      }
+
+      pauseResumeBtn.addEventListener("click", () => {
+        if (!currentAudio) return;
+        if (currentAudio.paused) {
+          currentAudio.play();
+          setPauseBtn(false);
+        } else {
+          currentAudio.pause();
+          setPauseBtn(true);
+        }
+      });
+
+      sendBtn.addEventListener("click", sendMessage);
+      messageInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+      // Switching to type mode clears any pending unconfirmed transcription
+      messageInput.addEventListener("focus", () => {
+        if (pendingTranscription) {
+          clearTranscriptionWarning();
+          messageInput.value = "";
+        }
+      });
+
+      micBtn.addEventListener("click", async () => {
+        if (!isRecording) {
+          clearTranscriptionWarning();
+          unlockAudio();
+          liveTranscriptText = "";
+          liveText.textContent = "Listening…";
+
+          // Start live transcription if browser supports it
+          if (SpeechRecognitionAPI) {
+            recognition = new SpeechRecognitionAPI();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = "en-US";
+
+            recognition.onresult = (event) => {
+              let interim = "";
+              for (let i = event.resultIndex; i < event.results.length; i++) {
+                const t = event.results[i][0].transcript;
+                if (event.results[i].isFinal) {
+                  liveTranscriptText += t;
+                } else {
+                  interim = t;
+                }
+              }
+              const display = (liveTranscriptText + interim).trim();
+              liveText.textContent = display || "Listening…";
+            };
+
+            recognition.onend = () => {
+              if (isRecording) {
+                try { recognition.start(); } catch (_e) {}
+              }
+            };
+
+            try { recognition.start(); } catch (_e) {}
+          }
+
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            mediaRecorder = new MediaRecorder(stream);
+            audioChunks = [];
+
+            mediaRecorder.ondataavailable = (e) => audioChunks.push(e.data);
+            mediaRecorder.onstop = async () => {
+              liveTranscript.hidden = true;
+              liveText.textContent = "";
+              if (liveTranscriptText.trim()) {
+                const captured = liveTranscriptText.trim();
+                liveTranscriptText = "";
+                if (isGarbledTranscription(captured)) {
+                  showTranscriptionWarning(captured);
+                } else {
+                  messageInput.value = captured;
+                  sendMessage();
+                }
+              } else {
+                // SpeechRecognition unavailable or returned nothing — fall back to /api/stt
+                const audioBlob = new Blob(audioChunks, { type: "audio/webm" });
+                await processAudio(audioBlob);
+              }
+            };
+
+            markSessionActive();
+            if (currentAudio) {
+              currentAudio.pause();
+              currentAudio = null;
+              setAudioBar(false);
+            }
+            mediaRecorder.start();
+            isRecording = true;
+            micBtn.classList.add("recording");
+            micLabel.textContent = "Release when done";
+            liveTranscript.hidden = false;
+          } catch (_err) {
+            if (recognition) { try { recognition.stop(); } catch (_e) {} recognition = null; }
+            liveTranscript.hidden = true;
+            alert("Microphone access denied or not available.");
+          }
+        } else {
+          if (recognition) { try { recognition.stop(); } catch (_e) {} recognition = null; }
+          mediaRecorder.stop();
+          isRecording = false;
+          micBtn.classList.remove("recording");
+          micLabel.textContent = "Tap to Speak";
+        }
+      });
+
+      async function processAudio(blob) {
+        const formData = new FormData();
+        formData.append("audio", blob, "recording.webm");
+
+        const indicator = document.createElement("div");
+        indicator.className = "message system";
+        indicator.textContent = "Transcribing audio…";
+        chatContainer.appendChild(indicator);
+        scrollToBottom();
+
+        try {
+          const res = await fetch("/api/stt", {
+            method: "POST",
+            body: formData,
+          });
+          const data = await res.json();
+          indicator.remove();
+
+          if (data.text) {
+            if (isGarbledTranscription(data.text)) {
+              showTranscriptionWarning(data.text);
+            } else {
+              messageInput.value = data.text;
+              sendMessage();
+            }
+          } else {
+            appendMessage("system", "Could not understand audio.");
+          }
+        } catch (_err) {
+          indicator.remove();
+          appendMessage("system", "Transcription failed.");
+        }
+      }
+
+      uploadBtn.addEventListener("click", () => (uploadModal.style.display = "flex"));
+      closeModal.addEventListener("click", () => (uploadModal.style.display = "none"));
+      window.addEventListener("click", (e) => {
+        if (e.target === uploadModal) uploadModal.style.display = "none";
+      });
+
+      window.triggerUpload = (source) => {
+        uploadMode = "analyze";
+        fileInput.accept = "image/*";
+        if (source === "camera") {
+          fileInput.capture = "environment";
+        } else {
+          fileInput.removeAttribute("capture");
+        }
+        fileInput.value = "";
+        fileInput.click();
+        uploadModal.style.display = "none";
+      };
+
+      // Prescription upload buttons
+      document.getElementById("rx-camera-btn").addEventListener("click", () => {
+        uploadMode = "analyze";
+        fileInput.accept = "image/*";
+        fileInput.capture = "environment";
+        fileInput.value = "";
+        fileInput.click();
+      });
+
+      document.getElementById("rx-gallery-btn").addEventListener("click", () => {
+        uploadMode = "analyze";
+        fileInput.accept = "image/*";
+        fileInput.removeAttribute("capture");
+        fileInput.value = "";
+        fileInput.click();
+      });
+
+      // Injury upload buttons
+      document.getElementById("injury-camera-btn").addEventListener("click", () => {
+        uploadMode = "injury";
+        fileInput.accept = "image/*";
+        fileInput.capture = "environment";
+        fileInput.value = "";
+        fileInput.click();
+      });
+
+      document.getElementById("injury-gallery-btn").addEventListener("click", () => {
+        uploadMode = "injury";
+        fileInput.accept = "image/*";
+        fileInput.removeAttribute("capture");
+        fileInput.value = "";
+        fileInput.click();
+      });
+
+      clearScanBtn.addEventListener("click", () => {
+        activeScanFile = null;
+        fileInput.value = "";
+        scanPreview.src = "";
+        scanResult.hidden = true;
+        scanResult.textContent = "";
+        rxPreviewState.hidden = true;
+        rxDefault.hidden = false;
+      });
+
+      analyzeBtn.addEventListener("click", async () => {
+        if (!activeScanFile) {
+          scanResult.hidden = false;
+          scanResult.textContent = "Please upload a prescription image first.";
+          return;
+        }
+
+        scanResult.hidden = false;
+        scanResult.textContent = "Analyzing image...";
+
+        try {
+          const formData = new FormData();
+          formData.append("image", activeScanFile);
+          const res = await fetch("/api/analyze", { method: "POST", body: formData });
+          const data = await res.json();
+          const analysis = data.analysis || "No analysis returned.";
+          scanResult.textContent = analysis;
+          appendMessage("assistant", analysis.replace(/\n/g, "<br>"));
+          conversationHistory.push({ role: "assistant", content: analysis });
+        } catch (err) {
+          console.error(err);
+          scanResult.textContent = "Image analysis failed.";
+        }
+      });
+
+      fileInput.addEventListener("change", async () => {
+        if (!fileInput.files.length) return;
+        const file = fileInput.files[0];
+
+        // Show preview in scan panel for prescription uploads.
+        if (uploadMode === "analyze") {
+          activeScanFile = file;
+          scanPreview.src = URL.createObjectURL(file);
+          rxDefault.hidden = true;
+          rxPreviewState.hidden = false;
+          // Stay on scan panel to let user review and hit Analyze.
+          if (scanPanel.classList.contains("active")) return;
+        }
+
+        // If opened from injury panel, switch to voice for the result display.
+        if (uploadMode === "injury" && injuryPanel.classList.contains("active")) {
+          setActiveTab("voice");
+        }
+
+        if (uploadMode !== "analyze" && uploadMode !== "injury") {
+          uploadMode = "analyze";
+        }
+
+        const formData = new FormData();
+        formData.append("image", file);
+        const endpoint = uploadMode === "analyze" ? "/api/analyze" : "/api/injury";
+
+        markSessionActive();
+        const previewUrl = URL.createObjectURL(file);
+        appendMessage("user", `<img src="${previewUrl}" alt="Uploaded photo" style="max-width:100%;max-height:220px;border-radius:10px;display:block;">`);
+        appendMessage("assistant", "Analyzing image…");
+
+        try {
+          const res = await fetch(endpoint, { method: "POST", body: formData });
+          const data = await res.json();
+
+          if (uploadMode === "analyze") {
+            const analysis = data.analysis || "No analysis returned.";
+            appendMessage("assistant", analysis.replace(/\n/g, "<br>"));
+            playTTS(analysis);
+            conversationHistory.push({ role: "assistant", content: analysis });
+          } else {
+            const { urgency, summary, what_to_do_now, red_flags } = data;
+
+            let html = `<div class="urgency-badge urgency-${urgency}">${urgency}</div><br>`;
+            html += `<strong>Summary:</strong> ${summary}<br><br>`;
+
+            if (what_to_do_now && what_to_do_now.length) {
+              html += `<strong>What to do:</strong><ul>`;
+              what_to_do_now.forEach((step) => (html += `<li>${step}</li>`));
+              html += `</ul>`;
+            }
+
+            if (red_flags && red_flags.length) {
+              html += `<br><strong>Red Flags:</strong><ul>`;
+              red_flags.forEach((flag) => (html += `<li>${flag}</li>`));
+              html += `</ul>`;
+            }
+
+            appendMessage("assistant", html);
+            const ttsText = `Assessment: ${urgency}. ${summary}. Please follow the steps on screen.`;
+            playTTS(ttsText);
+            conversationHistory.push({
+              role: "assistant",
+              content: `[Injury Assessment] Urgency: ${urgency}. Summary: ${summary}`,
+            });
+          }
+        } catch (err) {
+          console.error(err);
+          appendMessage("system", "Image analysis failed.");
+        }
+
+        fileInput.value = "";
+      });
+    </script>
+  </body>
+</html>
